@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Histórico — Ybyko Rolls</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-pagina="historico">
+
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="fecharSidebar()"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header"><div class="sidebar-titulo">Menu</div></div>
+    <nav class="sidebar-nav">
+      <a href="/" class="sidebar-item"><span class="sidebar-item-icone">🏠</span> Início</a>
+      <div class="sidebar-divider"></div>
+      <div id="sidebar-deslogado">
+        <a href="/login"    class="sidebar-item"><span class="sidebar-item-icone">🔑</span> Entrar</a>
+        <a href="/cadastro" class="sidebar-item"><span class="sidebar-item-icone">✨</span> Cadastrar</a>
+      </div>
+      <div id="sidebar-logado" style="display:none">
+        <div style="padding:0.6rem 1.25rem;font-size:0.75rem;color:var(--texto-sub);font-family:'Share Tech Mono',monospace;">
+          Olá, <span id="sidebar-nome" style="color:var(--verde)"></span>
+        </div>
+        <a href="/rolagem"     class="sidebar-item" data-pagina="rolagem">    <span class="sidebar-item-icone">🎲</span> Rolagem</a>
+        <a href="/historico"   class="sidebar-item" data-pagina="historico">  <span class="sidebar-item-icone">📜</span> Histórico</a>
+        <a href="/estatistica" class="sidebar-item" data-pagina="estatistica"><span class="sidebar-item-icone">📊</span> Estatísticas</a>
+        <div class="sidebar-divider"></div>
+        <button class="sidebar-item" onclick="fazerLogout()" style="color:rgba(255,120,120,0.8)"><span class="sidebar-item-icone">🚪</span> Sair</button>
+      </div>
+    </nav>
+    <div class="sidebar-footer">&#8450; 2026 Ybyko Rolls</div>
+  </aside>
+
+  <nav class="navbar">
+    <div class="navbar-esquerda">
+      <button class="navbar-hamburger" id="navbar-hamburger" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <a href="/"> <img src="img/logo.svg" alt="Ybyko Rolls" class="navbar-logo"> </a>
+    </div>
+    <div class="navbar-links">
+      <a href="/rolagem"     data-pagina="rolagem">Rolagem</a>
+      <a href="/historico"   data-pagina="historico">Histórico</a>
+      <a href="/estatistica" data-pagina="estatistica">Estatísticas</a>
+    </div>
+    <div class="navbar-direita">
+      <div class="perfil-icone" id="perfil-icone" onclick="togglePerfil()">👤</div>
+      <div class="perfil-dropdown" id="perfil-dropdown"></div>
+    </div>
+  </nav>
+
+  <div class="pagina">
+    <div class="conteudo">
+      <h1 class="titulo-rpg">HISTÓRICO</h1>
+      <p class="subtitulo">Todas as suas rolagens</p>
+      <div class="filtros">
+        <div class="filtro-grupo">
+          <label for="filtro-inicio">Data Início</label>
+          <input type="date" id="filtro-inicio" class="filtro-input">
+        </div>
+        <div class="filtro-grupo">
+          <label for="filtro-fim">Data Fim</label>
+          <input type="date" id="filtro-fim" class="filtro-input">
+        </div>
+        <div class="filtro-grupo">
+          <label for="filtro-dado">Tipo de Dado</label>
+          <select id="filtro-dado" class="filtro-input" style="min-width:100px;">
+            <option value="">Todos</option>
+            <option value="2">D2</option>
+            <option value="4">D4</option>
+            <option value="6">D6</option>
+            <option value="8">D8</option>
+            <option value="10">D10</option>
+            <option value="12">D12</option>
+            <option value="20">D20</option>
+            <option value="100">D100</option>
+          </select>
+        </div>
+        <button class="btn-acao" onclick="aplicarFiltros()">Filtrar</button>
+        <button class="btn-acao" onclick="limparFiltros()" style="border-color:rgba(255,80,80,0.3);color:var(--texto-sub);">Limpar</button>
+      </div>
+      <div class="historico-lista" id="lista-historico"></div>
+      <div class="paginacao" id="paginacao"></div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+  <script>
+    exigirLogin();
+    inicializarNavbar();
+    inicializarHistorico();
+  </script>
+</body>
+</html>

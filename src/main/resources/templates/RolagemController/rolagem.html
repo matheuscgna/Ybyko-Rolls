@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rolagem de Dados — Ybyko Rolls</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-pagina="rolagem">
+
+  <div id="overlay-dados"></div>
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="fecharSidebar()"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header"><div class="sidebar-titulo">Menu</div></div>
+    <nav class="sidebar-nav">
+      <a href="/" class="sidebar-item"><span class="sidebar-item-icone">🏠</span> Início</a>
+      <div class="sidebar-divider"></div>
+      <div id="sidebar-deslogado">
+        <a href="/login"    class="sidebar-item"><span class="sidebar-item-icone">🔑</span> Entrar</a>
+        <a href="/cadastro" class="sidebar-item"><span class="sidebar-item-icone">✨</span> Cadastrar</a>
+      </div>
+      <div id="sidebar-logado" style="display:none">
+        <div style="padding:0.6rem 1.25rem;font-size:0.75rem;color:var(--texto-sub);font-family:'Share Tech Mono',monospace;">
+          Olá, <span id="sidebar-nome" style="color:var(--verde)"></span>
+        </div>
+        <a href="/rolagem"     class="sidebar-item" data-pagina="rolagem">    <span class="sidebar-item-icone">🎲</span> Rolagem</a>
+        <a href="/historico"   class="sidebar-item" data-pagina="historico">  <span class="sidebar-item-icone">📜</span> Histórico</a>
+        <a href="/estatistica" class="sidebar-item" data-pagina="estatistica"><span class="sidebar-item-icone">📊</span> Estatísticas</a>
+        <div class="sidebar-divider"></div>
+        <button class="sidebar-item" onclick="fazerLogout()" style="color:rgba(255,120,120,0.8)"><span class="sidebar-item-icone">🚪</span> Sair</button>
+      </div>
+    </nav>
+    <div class="sidebar-footer">&#8450; 2026 Ybyko Rolls</div>
+  </aside>
+
+  <nav class="navbar">
+    <div class="navbar-esquerda">
+      <button class="navbar-hamburger" id="navbar-hamburger" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <a href="/"> <img src="img/logo.svg" alt="Ybyko Rolls" class="navbar-logo"> </a>
+    </div>
+    <div class="navbar-links">
+      <a href="/rolagem"     data-pagina="rolagem">Rolagem</a>
+      <a href="/historico"   data-pagina="historico">Histórico</a>
+      <a href="/estatistica" data-pagina="estatistica">Estatísticas</a>
+    </div>
+    <div class="navbar-direita">
+      <div class="perfil-icone" id="perfil-icone" onclick="togglePerfil()">👤</div>
+      <div class="perfil-dropdown" id="perfil-dropdown"></div>
+    </div>
+  </nav>
+
+  <div class="pagina">
+    <div class="conteudo">
+      <h1 class="titulo-rpg">ROLAGEM DE DADOS</h1>
+      <p class="subtitulo">Selecione o dado e role!</p>
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-titulo">Escolha o Dado</div>
+          <div class="dado-selector">
+            <button class="dado-btn"             id="dado-2"   onclick="selecionarDado(2)">D2</button>
+            <button class="dado-btn"             id="dado-4"   onclick="selecionarDado(4)">D4</button>
+            <button class="dado-btn selecionado" id="dado-6"   onclick="selecionarDado(6)">D6</button>
+            <button class="dado-btn"             id="dado-8"   onclick="selecionarDado(8)">D8</button>
+            <button class="dado-btn"             id="dado-10"  onclick="selecionarDado(10)">D10</button>
+            <button class="dado-btn"             id="dado-12"  onclick="selecionarDado(12)">D12</button>
+            <button class="dado-btn"             id="dado-20"  onclick="selecionarDado(20)">D20</button>
+            <button class="dado-btn"             id="dado-100" onclick="selecionarDado(100)">D100</button>
+          </div>
+          <div class="rolar-config">
+            <div>
+              <label class="input-label" for="qtd-dados">Quantidade</label>
+              <input type="number" id="qtd-dados" class="input-num" value="1" min="1" max="20" oninput="atualizarNotacao()">
+            </div>
+            <div>
+              <label class="input-label" for="bonus-valor">Bônus (+/-)</label>
+              <input type="number" id="bonus-valor" class="input-num" value="0" min="-999" max="999" oninput="atualizarNotacao()">
+            </div>
+            <div>
+              <label class="input-label" for="faces-display">Dado atual</label>
+              <input type="text" id="faces-display" class="input-num" value="d6" readonly>
+            </div>
+          </div>
+          <div class="notacao-display">Notação: <span id="notacao-atual">1d6</span></div>
+          <button class="btn-rolar" id="btn-rolar" onclick="executarRolagem()">🎲 Rolar Dados</button>
+          <div class="resultado-area" id="area-resultado">
+            <p class="resultado-placeholder">Aguardando rolagem...</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-titulo">Últimas Rolagens</div>
+          <div id="lista-recentes">
+            <div class="vazio"><span class="vazio-icon">🎲</span><p>Nenhuma rolagem ainda</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+  <script>
+    exigirLogin();
+    inicializarNavbar();
+    atualizarNotacao();
+    renderizarRecentes();
+  </script>
+</body>
+</html>

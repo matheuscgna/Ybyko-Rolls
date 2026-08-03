@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Ybyko Rolls</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-pagina="login">
+
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="fecharSidebar()"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header"><div class="sidebar-titulo">Menu</div></div>
+    <nav class="sidebar-nav">
+      <a href="/" class="sidebar-item"><span class="sidebar-item-icone">🏠</span> Início</a>
+      <div class="sidebar-divider"></div>
+      <div id="sidebar-deslogado">
+        <a href="/login"    class="sidebar-item" data-pagina="login">   <span class="sidebar-item-icone">🔑</span> Entrar</a>
+        <a href="/cadastro" class="sidebar-item" data-pagina="cadastro"><span class="sidebar-item-icone">✨</span> Cadastrar</a>
+      </div>
+      <div id="sidebar-logado" style="display:none">
+        <div style="padding:0.6rem 1.25rem;font-size:0.75rem;color:var(--texto-sub);font-family:'Share Tech Mono',monospace;">
+          Olá, <span id="sidebar-nome" style="color:var(--verde)"></span>
+        </div>
+        <a href="/rolagem"     class="sidebar-item" data-pagina="rolagem">    <span class="sidebar-item-icone">🎲</span> Rolagem</a>
+        <a href="/historico"   class="sidebar-item" data-pagina="historico">  <span class="sidebar-item-icone">📜</span> Histórico</a>
+        <a href="/estatistica" class="sidebar-item" data-pagina="estatistica"><span class="sidebar-item-icone">📊</span> Estatísticas</a>
+        <div class="sidebar-divider"></div>
+        <button class="sidebar-item" onclick="fazerLogout()" style="color:rgba(255,120,120,0.8)"><span class="sidebar-item-icone">🚪</span> Sair</button>
+      </div>
+    </nav>
+    <div class="sidebar-footer">&#8450; 2026 Ybyko Rolls</div>
+  </aside>
+
+  <nav class="navbar">
+    <div class="navbar-esquerda">
+      <button class="navbar-hamburger" id="navbar-hamburger" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <a href="/"> <img src="img/logo.svg" alt="Ybyko Rolls" class="navbar-logo"> </a>
+    </div>
+    <div class="navbar-links">
+      <a href="/login"    data-pagina="login">Entrar</a>
+      <a href="/cadastro" data-pagina="cadastro">Cadastrar</a>
+    </div>
+    <div class="navbar-direita">
+      <div class="perfil-icone" id="perfil-icone" onclick="togglePerfil()">👤</div>
+      <div class="perfil-dropdown" id="perfil-dropdown"></div>
+    </div>
+  </nav>
+
+  <div class="auth-pagina">
+    <div class="auth-box">
+      <div class="auth-topo">
+        <img src="img/logo.svg" alt="Ybyko Rolls" class="auth-logo-area">
+        <div class="auth-nome">YBYKO ROLLS</div>
+        <div class="auth-tagline">Sistema de Rolagem RPG</div>
+      </div>
+      <div class="auth-card">
+        <h2>Acessar Sistema</h2>
+        <div class="alerta" id="alerta-login"></div>
+        <div class="campo">
+          <label for="login-email">E-mail:</label>
+          <input type="email" id="login-email" placeholder="aventureiro@rpg.com" autocomplete="email">
+        </div>
+        <div class="campo">
+          <label for="login-senha">Senha:</label>
+          <input type="password" id="login-senha" placeholder="••••••••"
+                 autocomplete="current-password"
+                 onkeypress="if(event.key==='Enter') fazerLogin()">
+        </div>
+        <button class="btn-primario" onclick="fazerLogin()">Entrar</button>
+        <div class="auth-troca">Novo por aqui? <a href="/cadastro">Criar conta</a></div>
+        <div class="auth-troca" style="margin-top:0.5rem;"><a href="/">← Voltar ao início</a></div>
+      </div>
+      <div class="auth-demo">Conta de teste:<br><code>demo@rpg.com</code> / <code>123456</code></div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+  <script>
+    redirecionarSeLogado();
+    inicializarNavbar();
+  </script>
+</body>
+</html>
