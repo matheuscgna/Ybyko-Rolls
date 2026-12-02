@@ -10,12 +10,12 @@
 </head>
 <body data-pagina="cadastro">
 
-  <div class="sidebar-overlay" id="sidebar-overlay" onclick="fecharSidebar()"></div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header"><div class="sidebar-titulo">Menu</div></div>
     <nav class="sidebar-nav">
-      <a href="/index" class="sidebar-item"><span class="sidebar-item-icone">🏠</span> Início</a>
+      <a href="/" class="sidebar-item"><span class="sidebar-item-icone">🏠</span> Início</a>
       <div class="sidebar-divider"></div>
       <div id="sidebar-deslogado">
         <a href="/login"    class="sidebar-item" data-pagina="login">   <span class="sidebar-item-icone">🔑</span> Entrar</a>
@@ -29,7 +29,7 @@
         <a href="/historico"   class="sidebar-item" data-pagina="historico">  <span class="sidebar-item-icone">📜</span> Histórico</a>
         <a href="/estatistica" class="sidebar-item" data-pagina="estatistica"><span class="sidebar-item-icone">📊</span> Estatísticas</a>
         <div class="sidebar-divider"></div>
-        <button class="sidebar-item" onclick="fazerLogout()" style="color:rgba(255,120,120,0.8)"><span class="sidebar-item-icone">🚪</span> Sair</button>
+        <button class="sidebar-item" id="btn-logout" style="color:rgba(255,120,120,0.8)"><span class="sidebar-item-icone">🚪</span> Sair</button>
       </div>
     </nav>
     <div class="sidebar-footer">&#8450; 2026 Ybyko Rolls</div>
@@ -37,7 +37,7 @@
 
   <nav class="navbar">
     <div class="navbar-esquerda">
-      <button class="navbar-hamburger" id="navbar-hamburger" onclick="toggleSidebar()">
+      <button class="navbar-hamburger" id="navbar-hamburger" >
         <span></span><span></span><span></span>
       </button>
       <a href="/"> <img src="img/logo.svg" alt="Ybyko Rolls" class="navbar-logo"> </a>
@@ -47,7 +47,7 @@
       <a href="/cadastro" data-pagina="cadastro">Cadastrar</a>
     </div>
     <div class="navbar-direita">
-      <div class="perfil-icone" id="perfil-icone" onclick="togglePerfil()">👤</div>
+      <div class="perfil-icone" id="perfil-icone" >👤</div>
       <div class="perfil-dropdown" id="perfil-dropdown"></div>
     </div>
   </nav>
@@ -78,16 +78,14 @@
           <input type="checkbox" id="aceitar-termos">
           <label for="aceitar-termos">Eu aceito o Termo de Uso</label>
         </div>
-        <button class="btn-primario" onclick="fazerCadastro()">Registrar</button>
-        <div class="auth-troca">Já tem conta? <a href="js/login">Fazer login</a></div>
+        <button class="btn-primario" id="btn-cadastro">Registrar</button>
+        <div class="auth-troca">Já tem conta? <a href="/login">Fazer login</a></div>
       </div>
     </div>
   </div>
 
-  <script src="js/script.js"></script>
-  <script>
-    redirecionarSeLogado();
-    inicializarNavbar();
-  </script>
+  <script type="module" src="/js/cadastro.js"></script>
+  <script type="module" src="/js/navbar.js"></script>
+
 </body>
 </html>

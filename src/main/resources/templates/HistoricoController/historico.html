@@ -10,7 +10,7 @@
 </head>
 <body data-pagina="historico">
 
-  <div class="sidebar-overlay" id="sidebar-overlay" onclick="fecharSidebar()"></div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header"><div class="sidebar-titulo">Menu</div></div>
@@ -29,7 +29,7 @@
         <a href="/historico"   class="sidebar-item" data-pagina="historico">  <span class="sidebar-item-icone">📜</span> Histórico</a>
         <a href="/estatistica" class="sidebar-item" data-pagina="estatistica"><span class="sidebar-item-icone">📊</span> Estatísticas</a>
         <div class="sidebar-divider"></div>
-        <button class="sidebar-item" onclick="fazerLogout()" style="color:rgba(255,120,120,0.8)"><span class="sidebar-item-icone">🚪</span> Sair</button>
+        <button class="sidebar-item" id="btn-logout" style="color:rgba(255,120,120,0.8)"><span class="sidebar-item-icone">🚪</span> Sair</button>
       </div>
     </nav>
     <div class="sidebar-footer">&#8450; 2026 Ybyko Rolls</div>
@@ -37,7 +37,7 @@
 
   <nav class="navbar">
     <div class="navbar-esquerda">
-      <button class="navbar-hamburger" id="navbar-hamburger" onclick="toggleSidebar()">
+      <button class="navbar-hamburger" id="navbar-hamburger">
         <span></span><span></span><span></span>
       </button>
       <a href="/"> <img src="img/logo.svg" alt="Ybyko Rolls" class="navbar-logo"> </a>
@@ -48,7 +48,7 @@
       <a href="/estatistica" data-pagina="estatistica">Estatísticas</a>
     </div>
     <div class="navbar-direita">
-      <div class="perfil-icone" id="perfil-icone" onclick="togglePerfil()">👤</div>
+      <div class="perfil-icone" id="perfil-icone">👤</div>
       <div class="perfil-dropdown" id="perfil-dropdown"></div>
     </div>
   </nav>
@@ -80,19 +80,16 @@
             <option value="100">D100</option>
           </select>
         </div>
-        <button class="btn-acao" onclick="aplicarFiltros()">Filtrar</button>
-        <button class="btn-acao" onclick="limparFiltros()" style="border-color:rgba(255,80,80,0.3);color:var(--texto-sub);">Limpar</button>
+        <button class="btn-acao" id="btn-filtrar">Filtrar</button>
+        <button class="btn-acao" id="btn-limpar" style="border-color:rgba(255,80,80,0.3);color:var(--texto-sub);">Limpar</button>
       </div>
       <div class="historico-lista" id="lista-historico"></div>
       <div class="paginacao" id="paginacao"></div>
     </div>
   </div>
 
-  <script src="js/script.js"></script>
-  <script>
-    exigirLogin();
-    inicializarNavbar();
-    inicializarHistorico();
-  </script>
+  <script type="module" src="/js/historico.js"></script>
+  <script type="module" src="/js/navbar.js"></script>
+
 </body>
 </html>

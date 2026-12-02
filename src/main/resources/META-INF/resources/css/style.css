@@ -565,6 +565,8 @@ body > * { position: relative; z-index: 1; }
 
 .btn-acao:hover { border-color: var(--roxo-claro); }
 
+.btn-acao:disabled { opacity: 0.4; cursor: not-allowed; }
+
 /* ============================================================
    ALERTAS
    ============================================================ */

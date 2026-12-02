@@ -11,7 +11,7 @@
 <body data-pagina="rolagem">
 
   <div id="overlay-dados"></div>
-  <div class="sidebar-overlay" id="sidebar-overlay" onclick="fecharSidebar()"></div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header"><div class="sidebar-titulo">Menu</div></div>
@@ -30,7 +30,7 @@
         <a href="/historico"   class="sidebar-item" data-pagina="historico">  <span class="sidebar-item-icone">📜</span> Histórico</a>
         <a href="/estatistica" class="sidebar-item" data-pagina="estatistica"><span class="sidebar-item-icone">📊</span> Estatísticas</a>
         <div class="sidebar-divider"></div>
-        <button class="sidebar-item" onclick="fazerLogout()" style="color:rgba(255,120,120,0.8)"><span class="sidebar-item-icone">🚪</span> Sair</button>
+        <button class="sidebar-item" id="btn-logout" style="color:rgba(255,120,120,0.8)"><span class="sidebar-item-icone">🚪</span> Sair</button>
       </div>
     </nav>
     <div class="sidebar-footer">&#8450; 2026 Ybyko Rolls</div>
@@ -38,7 +38,7 @@
 
   <nav class="navbar">
     <div class="navbar-esquerda">
-      <button class="navbar-hamburger" id="navbar-hamburger" onclick="toggleSidebar()">
+      <button class="navbar-hamburger" id="navbar-hamburger">
         <span></span><span></span><span></span>
       </button>
       <a href="/"> <img src="img/logo.svg" alt="Ybyko Rolls" class="navbar-logo"> </a>
@@ -49,7 +49,7 @@
       <a href="/estatistica" data-pagina="estatistica">Estatísticas</a>
     </div>
     <div class="navbar-direita">
-      <div class="perfil-icone" id="perfil-icone" onclick="togglePerfil()">👤</div>
+      <div class="perfil-icone" id="perfil-icone">👤</div>
       <div class="perfil-dropdown" id="perfil-dropdown"></div>
     </div>
   </nav>
@@ -62,23 +62,23 @@
         <div class="card">
           <div class="card-titulo">Escolha o Dado</div>
           <div class="dado-selector">
-            <button class="dado-btn"             id="dado-2"   onclick="selecionarDado(2)">D2</button>
-            <button class="dado-btn"             id="dado-4"   onclick="selecionarDado(4)">D4</button>
-            <button class="dado-btn selecionado" id="dado-6"   onclick="selecionarDado(6)">D6</button>
-            <button class="dado-btn"             id="dado-8"   onclick="selecionarDado(8)">D8</button>
-            <button class="dado-btn"             id="dado-10"  onclick="selecionarDado(10)">D10</button>
-            <button class="dado-btn"             id="dado-12"  onclick="selecionarDado(12)">D12</button>
-            <button class="dado-btn"             id="dado-20"  onclick="selecionarDado(20)">D20</button>
-            <button class="dado-btn"             id="dado-100" onclick="selecionarDado(100)">D100</button>
+            <button class="dado-btn"             id="dado-2">D2</button>
+            <button class="dado-btn"             id="dado-4">D4</button>
+            <button class="dado-btn selecionado" id="dado-6">D6</button>
+            <button class="dado-btn"             id="dado-8">D8</button>
+            <button class="dado-btn"             id="dado-10">D10</button>
+            <button class="dado-btn"             id="dado-12">D12</button>
+            <button class="dado-btn"             id="dado-20">D20</button>
+            <button class="dado-btn"             id="dado-100">D100</button>
           </div>
           <div class="rolar-config">
             <div>
               <label class="input-label" for="qtd-dados">Quantidade</label>
-              <input type="number" id="qtd-dados" class="input-num" value="1" min="1" max="20" oninput="atualizarNotacao()">
+              <input type="number" id="qtd-dados" class="input-num" value="1" min="1" max="20">
             </div>
             <div>
               <label class="input-label" for="bonus-valor">Bônus (+/-)</label>
-              <input type="number" id="bonus-valor" class="input-num" value="0" min="-999" max="999" oninput="atualizarNotacao()">
+              <input type="number" id="bonus-valor" class="input-num" value="0" min="-999" max="999">
             </div>
             <div>
               <label class="input-label" for="faces-display">Dado atual</label>
@@ -86,7 +86,7 @@
             </div>
           </div>
           <div class="notacao-display">Notação: <span id="notacao-atual">1d6</span></div>
-          <button class="btn-rolar" id="btn-rolar" onclick="executarRolagem()">🎲 Rolar Dados</button>
+          <button class="btn-rolar" id="btn-rolar">🎲 Rolar Dados</button>
           <div class="resultado-area" id="area-resultado">
             <p class="resultado-placeholder">Aguardando rolagem...</p>
           </div>
@@ -101,12 +101,8 @@
     </div>
   </div>
 
-  <script src="js/script.js"></script>
-  <script>
-    exigirLogin();
-    inicializarNavbar();
-    atualizarNotacao();
-    renderizarRecentes();
-  </script>
+  <script type="module" src="/js/rolagem.js"></script>
+  <script type="module" src="/js/navbar.js"></script>
+
 </body>
 </html>

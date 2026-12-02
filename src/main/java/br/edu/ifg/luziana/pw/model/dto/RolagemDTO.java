@@ -1,11 +1,10 @@
 package br.edu.ifg.luziana.pw.model.dto;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 public class RolagemDTO {
 
-    private Long usuarioId;
+    private Integer usuarioId;
     private int qtd;
     private int faces;
     private int bonus;
@@ -15,7 +14,7 @@ public class RolagemDTO {
     private List<Integer> resultados;
     private int somaDados;
     private int total;
-    private LocalDateTime dataHora;
+    private String dataHora;
 
     // Construtor vazio obrigatório
     public RolagemDTO() {
@@ -23,8 +22,8 @@ public class RolagemDTO {
     }
 
     // Getters e Setters
-    public Long getUsuarioId() { return usuarioId; }
-    public void setUsuarioId(Long usuarioId) { this.usuarioId = usuarioId; }
+    public Integer getUsuarioId() { return usuarioId; }
+    public void setUsuarioId(Integer usuarioId) { this.usuarioId = usuarioId; }
 
     public int getQtd() { return qtd; }
     public void setQtd(int qtd) { this.qtd = qtd; }
@@ -47,6 +46,6 @@ public class RolagemDTO {
     public int getTotal() { return total; }
     public void setTotal(int total) { this.total = total; }
 
-    public LocalDateTime getDataHora() { return dataHora; }
-    public void setDataHora(LocalDateTime dataHora) { this.dataHora = dataHora; }
+    public String getDataHora() { return dataHora; }
+    public void setDataHora(String dataHora) { this.dataHora = dataHora; }
 }

@@ -10,7 +10,7 @@
 </head>
 <body data-pagina="home">
 
-  <div class="sidebar-overlay" id="sidebar-overlay" onclick="fecharSidebar()"></div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header"><div class="sidebar-titulo">Menu</div></div>
@@ -29,7 +29,7 @@
         <a href="/historico"   class="sidebar-item" data-pagina="historico">  <span class="sidebar-item-icone">📜</span> Histórico</a>
         <a href="/estatistica" class="sidebar-item" data-pagina="estatistica"><span class="sidebar-item-icone">📊</span> Estatísticas</a>
         <div class="sidebar-divider"></div>
-        <button class="sidebar-item" onclick="fazerLogout()" style="color:rgba(255,120,120,0.8)"><span class="sidebar-item-icone">🚪</span> Sair</button>
+        <button class="sidebar-item" id="btn-logout" style="color:rgba(255,120,120,0.8)"><span class="sidebar-item-icone">🚪</span> Sair</button>
       </div>
     </nav>
     <div class="sidebar-footer">&#8450; 2026 Ybyko Rolls</div>
@@ -37,7 +37,7 @@
 
   <nav class="navbar">
     <div class="navbar-esquerda">
-      <button class="navbar-hamburger" id="navbar-hamburger" onclick="toggleSidebar()">
+      <button class="navbar-hamburger" id="navbar-hamburger">
         <span></span><span></span><span></span>
       </button>
       <a href="/"> <img src="img/logo.svg" alt="Ybyko Rolls" class="navbar-logo"> </a>
@@ -47,7 +47,7 @@
       <a href="/cadastro">Cadastrar</a>
     </div>
     <div class="navbar-direita">
-      <div class="perfil-icone" id="perfil-icone" onclick="togglePerfil()">👤</div>
+      <div class="perfil-icone" id="perfil-icone">👤</div>
       <div class="perfil-dropdown" id="perfil-dropdown"></div>
     </div>
   </nav>
@@ -79,7 +79,13 @@
 
   <footer class="home-footer">&#8450; 2026 Ybyko Rolls</footer>
 
-  <script src="js/script.js"></script>
-  <script>inicializarNavbar();</script>
+  <script type="module">
+    import { inicializarNavbar } from './js/navbar.js';
+
+    document.addEventListener('DOMContentLoaded', function() {
+      inicializarNavbar();
+    });
+  </script>
+
 </body>
 </html>

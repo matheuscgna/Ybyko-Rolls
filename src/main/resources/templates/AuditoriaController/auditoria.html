@@ -14,7 +14,7 @@
 -->
 <body data-pagina="auditoria">
  
-    <div class="sidebar-overlay" id="sidebar-overlay" onclick="fecharSidebar()"></div>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
     <!-- SIDEBAR: mesma estrutura das outras páginas.
        O link de Auditoria é injetado via JS em inicializarNavbar()
        somente se o usuário for admin. -->
@@ -35,7 +35,7 @@
         <a href="/historico"   class="sidebar-item" data-pagina="historico">  <span class="sidebar-item-icone">📜</span> Histórico</a>
         <a href="/estatistica" class="sidebar-item" data-pagina="estatistica"><span class="sidebar-item-icone">📊</span> Estatísticas</a>
         <div class="sidebar-divider"></div>
-        <button class="sidebar-item" onclick="fazerLogout()" style="color:rgba(255,120,120,0.8)"><span class="sidebar-item-icone">🚪</span> Sair</button>
+        <button class="sidebar-item" id="btn-logout" style="color:rgba(255,120,120,0.8)"><span class="sidebar-item-icone">🚪</span> Sair</button>
       </div>
     </nav>
     <div class="sidebar-footer">&#8450; 2026 Ybyko Rolls</div>
@@ -45,7 +45,7 @@
   <!-- NAVBAR -->
    <nav class="navbar">
     <div class="navbar-esquerda">
-      <button class="navbar-hamburger" id="navbar-hamburger" onclick="toggleSidebar()">
+      <button class="navbar-hamburger" id="navbar-hamburger" >
         <span></span><span></span><span></span>
       </button>
       <a href="/"> <img src="img/logo.svg" alt="Ybyko Rolls" class="navbar-logo"> </a>
@@ -60,7 +60,7 @@
     </div>
 
     <div class="navbar-direita">
-        <div class="perfil-icone" id="perfil-icone" onclick="togglePerfil()">👤</div>
+        <div class="perfil-icone" id="perfil-icone" >👤</div>
         <div class="perfil-dropdown" id="perfil-dropdown"></div>
     </div>
    </nav>
@@ -109,30 +109,8 @@
     </div>
   </div>
 
-  <script src="js/script.js"></script>
-    <script>
-        /*
-     * Ordem de execução — por que essa ordem importa?
-     *
-     * 1. exigirAdmin(): PRIMEIRO — protege a página. Se não for admin,
-     *    redireciona ANTES de qualquer renderização.
-     *
-     * 2. inicializarNavbar(): monta a navbar corretamente para o perfil.
-     *
-     * 3. Atualizar o total: conta quantos logs existem e exibe.
-     *
-     * 4. inicializarAuditoria(): carrega e renderiza os logs na tabela.
-     */
-    exigirAdmin();
-    inicializarNavbar();
- 
-    /* Exibe contagem total de registros */
-    const totalEl = document.getElementById('auditoria-total');
-    if (totalEl) {
-      totalEl.textContent = logs.length + ' registro(s) no total';
-    }
- 
-    inicializarAuditoria();
-    </script>
+    <script type="module" src="/js/rastreabilidade.js"></script>
+    <script type="module" src="/js/navbar.js"></script>
+
 </body>
 </html>  
