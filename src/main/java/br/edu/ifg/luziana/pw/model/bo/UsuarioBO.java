@@ -16,6 +16,7 @@ import br.edu.ifg.luziana.pw.model.entity.Log;
 import jakarta.transaction.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
+import io.smallrye.jwt.build.Jwt;
 
 @RequestScoped
 public class UsuarioBO {
@@ -31,91 +32,25 @@ public class UsuarioBO {
     @Inject
     LogDAO logDAO;
 
-    public Response autenticar(AutenticacaoDTO dto) {
-
-        // Regra de negócio: delega a busca ao DAO
-        Usuario usuario = usuarioDAO.buscarPorEmailSenha(dto.getEmail(), dto.getSenha());
-
-        if (usuario == null) {
-            return Response.status(Response.Status.UNAUTHORIZED).build();
-        }
-
-        // Converte Entity → DTO para não expor a senha ao front
-        UsuarioDTO resposta = entidadeParaDTO(usuario);
-        return Response.ok(resposta).build();
-    }
-
-    public Response cadastrar(CadastroDTO dto) {
-
-        // Regra de negócio: email único
-        if (usuarioDAO.emailExiste(dto.getEmail())) {
-            return Response.status(Response.Status.CONFLICT).build();
-        }
-
-        // Busca o perfil "player" no banco — inserido pelo import.sql
-        PerfilUsuario perfil = perfilDAO.buscarPorNome("player");
-        if (perfil == null) {
-            // Proteção: se o banco não foi inicializado com os perfis
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity("Perfil 'player' não encontrado no banco").build();
-        }
-
-        // Monta a Entity com os dados do DTO
-        Usuario novoUsuario = new Usuario();
-        novoUsuario.setNome(dto.getNome());
-        novoUsuario.setEmail(dto.getEmail());
-        novoUsuario.setSenha(dto.getSenha());
-        novoUsuario.setPerfil(perfil);
-
-        usuarioDAO.insert(novoUsuario);
-
-        // Converte Entity → DTO para devolver ao front
-        UsuarioDTO resposta = entidadeParaDTO(novoUsuario);
-        return Response.status(Response.Status.CREATED).entity(resposta).build();
-    }
-
-    public Response listar() {
-        // listarTodos() já devolve List<UsuarioDTO> via JPQL com construtor
-        List<UsuarioDTO> usuarios = usuarioDAO.listarTodos();
-        return Response.ok(usuarios).build();
-    }
-
-    // Método privado de conversão — usado por autenticar() e cadastrar()
-    // Por que método separado? Evita repetição (DRY) e centraliza a conversão
-    private UsuarioDTO entidadeParaDTO(Usuario u) {
-        return new UsuarioDTO(
-                u.getId(),
-                u.getNome(),
-                u.getEmail(),
-                u.getPerfil().getNome()
-                // senha propositalmente omitida — nunca trafega de volta ao front
-        );
-    }
-
-
     // @Transactional no BO, e não só nos DAOs, faz a troca de cargo e o log
 // acontecerem numa transação só: ou gravam os dois, ou nenhum.
 // Sem isso, a troca poderia ser salva e o log falhar, deixando uma mudança
 // de poder sem rastro, o pior cenário para um sistema de auditoria.
     @Transactional
-    public Response alterarPerfil(Integer alvoId, AlterarPerfilDTO dto) {
+    public Response alterarPerfil(String emailLogado, Integer alvoId, AlterarPerfilDTO dto) {
 
-        // 1. Quem pede existe? Se o id vier nulo, o find() do JPA lançaria exceção.
-        if (dto.getSolicitanteId() == null) {
-            return Response.status(Response.Status.UNAUTHORIZED).build();
-        }
-        Usuario solicitante = usuarioDAO.buscarPorId(dto.getSolicitanteId());
+        // 1. Quem pede vem do TOKEN, não do corpo da requisição
+        Usuario solicitante = usuarioDAO.buscarPorEmail(emailLogado);
         if (solicitante == null) {
             return Response.status(Response.Status.UNAUTHORIZED).build();
         }
 
-        // 2. Quem pede é admin? A checagem é feita NO BANCO, não no que o front diz.
-        // Esconder o botão no front é só UX. Esta linha é a segurança de verdade.
+        // 2. Segunda porta: o cargo é conferido NO BANCO
         if (!"admin".equals(solicitante.getPerfil().getNome())) {
-            return Response.status(Response.Status.FORBIDDEN).build(); // 403
+            return Response.status(Response.Status.FORBIDDEN).build();
         }
 
-        // 3. O cargo pedido é um dos dois que existem?
+        // 3. O cargo pedido existe?
         String novoNome = dto.getNovoPerfil();
         if (!"admin".equals(novoNome) && !"player".equals(novoNome)) {
             return Response.status(Response.Status.BAD_REQUEST).build();
@@ -135,17 +70,16 @@ public class UsuarioBO {
             return Response.status(Response.Status.BAD_REQUEST).build();
         }
 
-        // 5. Regra do último admin: rebaixar um admin exige que sobre outro.
+        // 5. Regra do último admin
         if ("admin".equals(perfilAnterior) && usuarioDAO.contarPorPerfil("admin") <= 1) {
-            return Response.status(Response.Status.CONFLICT).build(); // 409
+            return Response.status(Response.Status.CONFLICT).build();
         }
 
         // 6. Aplica a mudança
         alvo.setPerfil(novoPerfil);
         usuarioDAO.update(alvo);
 
-        // 7. Registra no log: quem deu/tirou poder de quem.
-        // O log é gravado pelo SERVIDOR, então o front não consegue omiti-lo.
+        // 7. Log gravado pelo servidor, na mesma transação
         Log log = new Log();
         log.setUsuario(solicitante.getNome());
         log.setUsuarioId(solicitante.getId());
@@ -154,6 +88,71 @@ public class UsuarioBO {
         log.setDataHora(LocalDateTime.now());
         logDAO.insert(log);
 
-        return Response.ok(entidadeParaDTO(alvo)).build();
+        // 8. Se o admin mudou o PRÓPRIO cargo, o token dele ficou desatualizado.
+        // Reemitimos: o ResponseFilter troca o cookie. O token dos OUTROS usuários
+        // não dá para renovar daqui, ele só expira sozinho.
+        Response.ResponseBuilder resposta = Response.ok(entidadeParaDTO(alvo));
+        if (alvo.getId().equals(solicitante.getId())) {
+            resposta.header("jwt-token", gerarToken(alvo));
+        }
+        return resposta.build();
     }
+
+    // Gera o JWT de um usuário. O papel vem do BANCO e fica em minúsculas
+// ("admin"/"player"), igual ao @RolesAllowed dos controllers.
+    private String gerarToken(Usuario u) {
+        return Jwt
+                .upn(u.getEmail())
+                .groups(u.getPerfil().getNome())
+                .claim("id", u.getId())
+                .claim("nome", u.getNome())
+                .sign();
+    }
+
+
+    // Metodo privado de conversão — usado por autenticar() e cadastrar()
+    // Por que metodo separado? Evita repetição (DRY) e centraliza a conversão
+    private UsuarioDTO entidadeParaDTO(Usuario u) {
+        return new UsuarioDTO(
+                u.getId(),
+                u.getNome(),
+                u.getEmail(),
+                u.getPerfil().getNome()
+                // senha propositalmente omitida — nunca trafega de volta ao front
+        );
+    }
+    // Devolve os dados ATUAIS do banco de quem está logado.
+// Como o cookie é HttpOnly, o front não o lê. Pergunta ao servidor.
+    public Response sessao(String emailLogado) {
+        Usuario eu = usuarioDAO.buscarPorEmail(emailLogado);
+        if (eu == null) {
+            return Response.status(Response.Status.UNAUTHORIZED).build();
+        }
+        return Response.ok(entidadeParaDTO(eu)).build();
+    }
+
+    public Response autenticar(AutenticacaoDTO dto) {
+        Usuario usuario = usuarioDAO.buscarPorEmailSenha(dto.getEmail(), dto.getSenha());
+        if (usuario == null) {
+            return Response.status(Response.Status.UNAUTHORIZED).build();
+        }
+        return Response.ok(entidadeParaDTO(usuario))
+                .header("jwt-token", gerarToken(usuario))
+                .build();
+    }
+    public Response cadastrar(CadastroDTO dto) {
+        // Regra de negócio: email único
+        if (usuarioDAO.emailExiste(dto.getEmail())) {
+            return Response.status(Response.Status.CONFLICT).build();
+        }
+        return null;
+    }
+
+    public Response listar() {
+        // listarTodos() já devolve List<UsuarioDTO> via JPQL com construtor
+        List<UsuarioDTO> usuarios = usuarioDAO.listarTodos();
+        return Response.ok(usuarios).build();
+    }
+
+
 }

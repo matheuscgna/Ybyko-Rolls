@@ -8,6 +8,10 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import jakarta.annotation.security.RolesAllowed;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.SecurityContext;
+import br.edu.ifg.luziana.pw.util.Seguranca;
 
 @Path("auditoria")
 public class AuditoriaController {
@@ -28,16 +32,17 @@ public class AuditoriaController {
 
     @GET
     @Path("lista")
+    @RolesAllowed("admin")                      // novo
     @Produces(MediaType.APPLICATION_JSON)
-    public Response lista() {
-        return logBO.listar();
-    }
+    public Response lista() { return logBO.listar(); }
 
+    // Aberto de propósito: ações anônimas (cadastro) também são registradas
     @POST
     @Path("registrar")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response registrar(LogDTO dto) {
-        return logBO.registrar(dto);
+    public Response registrar(LogDTO dto, @Context SecurityContext ctx) {
+        return logBO.registrar(Seguranca.emailDe(ctx), dto);
     }
+
 }

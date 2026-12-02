@@ -68,9 +68,14 @@ document.addEventListener('click', function(e) {
 
 export function fazerLogout() {
     const u = getUsuarioLogado();
+    // Enviado ANTES de apagar o cookie: a requisição sai com o token anexado
     if (u) registrarLog('Logout: ' + u.email);
-    limparSessao();
-    window.location.href = '/';
+
+    fetch('http://localhost:8080/login/sair', { method: 'POST' })
+        .finally(function() {          // só navega depois que o cookie foi apagado
+            limparSessao();
+            window.location.href = '/';
+        });
 }
 
 // ── NAVBAR PRINCIPAL ──────────────────────────────────────────

@@ -1,12 +1,13 @@
 package br.edu.ifg.luziana.pw.model.bo;
 
 import br.edu.ifg.luziana.pw.model.dao.LogDAO;
+import br.edu.ifg.luziana.pw.model.dao.UsuarioDAO;
 import br.edu.ifg.luziana.pw.model.dto.LogDTO;
 import br.edu.ifg.luziana.pw.model.entity.Log;
+import br.edu.ifg.luziana.pw.model.entity.Usuario;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Response;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -16,25 +17,27 @@ public class LogBO {
 
     @Inject
     LogDAO logDAO;
+    @Inject
+    UsuarioDAO usuarioDAO;
 
-    public Response registrar(LogDTO dto) {
+    // Quem fez a ação vem do TOKEN. O usuario/usuarioId enviados no JSON são ignorados.
+// Sem token, a ação é registrada como "Anônimo".
+    public Response registrar(String emailLogado, LogDTO dto) {
 
         if (dto.getAcao() == null || dto.getAcao().isBlank()) {
             return Response.status(Response.Status.BAD_REQUEST).build();
         }
 
-        // O servidor define a dataHora — mais confiável que a hora do cliente
+        Usuario autor = usuarioDAO.buscarPorEmail(emailLogado);
+
         Log log = new Log();
-        log.setUsuario(dto.getUsuario());
-        log.setUsuarioId(dto.getUsuarioId());
+        log.setUsuario(autor != null ? autor.getNome() : "Anônimo");
+        log.setUsuarioId(autor != null ? autor.getId() : null);
         log.setAcao(dto.getAcao());
         log.setDataHora(LocalDateTime.now());
 
         logDAO.insert(log);
-
-        // Devolve o log com a dataHora real do servidor
-        LogDTO resposta = entidadeParaDTO(log);
-        return Response.status(Response.Status.CREATED).entity(resposta).build();
+        return Response.status(Response.Status.CREATED).entity(entidadeParaDTO(log)).build();
     }
 
     public Response listar() {

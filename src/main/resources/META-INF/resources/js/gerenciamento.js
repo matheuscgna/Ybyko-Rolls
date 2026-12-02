@@ -75,7 +75,7 @@ function alterarPerfil(alvo, novoPerfil, btn) {
     btn.disabled = true;
 
     // AlterarPerfilDTO: o id do alvo vai na URL, o resto no corpo
-    const dto = { solicitanteId: eu.id, novoPerfil: novoPerfil };
+    const dto = { novoPerfil: novoPerfil };
 
     fetch('http://localhost:8080/usuario/' + alvo.id + '/perfil', {
         method: 'PUT',

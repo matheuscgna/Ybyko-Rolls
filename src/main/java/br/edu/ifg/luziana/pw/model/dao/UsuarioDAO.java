@@ -43,6 +43,18 @@ public class UsuarioDAO {
         return count > 0;
     }
 
+    // Recebe o e-mail vindo do token. O guarda contra null evita
+// consultar o banco quando a chamada é anônima.
+    public Usuario buscarPorEmail(String email) {
+        if (email == null) return null;
+        String jpql = "FROM Usuario u JOIN FETCH u.perfil WHERE u.email = :email";
+        List<Usuario> resultado = entityManager
+                .createQuery(jpql, Usuario.class)
+                .setParameter("email", email)
+                .getResultList();
+        return resultado.isEmpty() ? null : resultado.get(0);
+    }
+
     // Seguindo o padrão do professor: JPQL com construtor do DTO
     // u.perfil.nome acessa o nome do PerfilUsuario relacionado via JOIN implícito
     public List<UsuarioDTO> listarTodos() {

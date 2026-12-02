@@ -24,7 +24,7 @@ public class RolagemBO {
     @Inject
     UsuarioDAO usuarioDAO;
 
-    public Response executar(RolagemDTO dto) {
+    public Response executar(String emailLogado, RolagemDTO dto) {
 
         if (dto.getQtd() < 1 || dto.getQtd() > 20) {
             return Response.status(Response.Status.BAD_REQUEST)
@@ -37,10 +37,9 @@ public class RolagemBO {
 
         // Busca o Usuario no banco para associar à Rolagem
         // Sem essa associação o JPA não consegue salvar a chave estrangeira
-        Usuario usuario = usuarioDAO.buscarPorId(dto.getUsuarioId());
+        Usuario usuario = usuarioDAO.buscarPorEmail(emailLogado);
         if (usuario == null) {
-            return Response.status(Response.Status.NOT_FOUND)
-                    .entity("Usuário não encontrado").build();
+            return Response.status(Response.Status.UNAUTHORIZED).build();
         }
 
         // Sorteio — lógica de negócio que fica no BO, não no Controller
@@ -76,7 +75,16 @@ public class RolagemBO {
         return Response.ok(resposta).build();
     }
 
-    public Response listarPorUsuario(Integer usuarioId) {
+    public Response listarPorUsuario(String emailLogado, Integer usuarioId) {
+        Usuario eu = usuarioDAO.buscarPorEmail(emailLogado);
+        if (eu == null) {
+            return Response.status(Response.Status.UNAUTHORIZED).build();
+        }
+        // Sem isso, trocar o número na URL mostraria o histórico dos outros
+        if (!eu.getId().equals(usuarioId)) {
+            return Response.status(Response.Status.FORBIDDEN).build();
+        }
+
         List<Rolagem> rolagens = rolagemDAO.listarPorUsuario(usuarioId);
 
         List<RolagemDTO> dtos = rolagens.stream()
